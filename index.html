@@ -511,16 +511,16 @@
         <div class="sec-label">Multi-Stop Google Maps (1-Tap)</div>
         <div class="multi-grid" id="multiGrid"></div>
 
-        <div class="sec-label">MapOut / GPX Track (Open in Safari → Share → MapOut)</div>
+        <div class="sec-label">MapOut / GPX Track (1-Tap Share to MapOut)</div>
         <div class="multi-grid">
-          <a class="multi-card" href="./girona-full-loop.gpx" download="girona-full-loop.gpx">
+          <a class="multi-card" id="gpxFullBtn" href="./girona-full-loop.gpx" download="girona-full-loop.gpx">
             <div class="multi-top">
               <span style="display:inline-flex;align-items:center;gap:6px"><span class="seg-dot" style="background:var(--blue)"></span>Full Loop GPX</span>
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#007aff" stroke-width="2.4" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             </div>
-            <div class="multi-sub">5.9 km · Hits everything + pins</div>
+            <div class="multi-sub">5.9 km · Open in MapOut</div>
           </a>
-          <a class="multi-card" href="./girona-easy-park-loop.gpx" download="girona-easy-park-loop.gpx">
+          <a class="multi-card" id="gpxShortBtn" href="./girona-easy-park-loop.gpx" download="girona-easy-park-loop.gpx">
             <div class="multi-top">
               <span style="display:inline-flex;align-items:center;gap:6px"><span class="seg-dot" style="background:var(--green)"></span>Short Flat GPX</span>
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.4" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -1038,6 +1038,26 @@ document.getElementById('resetBtn').addEventListener('click', () => {
   renderLists();
   applyMode('all', true);
 });
+
+// Native iOS Share Sheet for GPX files (1-tap straight into MapOut or Mail!)
+async function shareGpx(e, filename) {
+  if (!navigator.share || !navigator.canShare) return;
+  try {
+    e.preventDefault();
+    const res = await fetch('./' + filename);
+    const blob = await res.blob();
+    const file = new File([blob], filename, { type: 'application/gpx+xml' });
+    if (navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: filename });
+      return;
+    }
+  } catch (err) {
+    if (err && err.name === 'AbortError') return;
+  }
+  window.location.href = './' + filename;
+}
+document.getElementById('gpxFullBtn').addEventListener('click', e => shareGpx(e, 'girona-full-loop.gpx'));
+document.getElementById('gpxShortBtn').addEventListener('click', e => shareGpx(e, 'girona-easy-park-loop.gpx'));
 
 // Boot
 initMap();
